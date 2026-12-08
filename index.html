@@ -8,20 +8,21 @@
     <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
     <style>
+        /* Убрали центрирование, прижали к верху */
         body { 
             margin: 0; 
-            padding: 10px;
+            padding: 10px; /* Небольшой отступ от краев экрана */
             background-color: transparent; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
             display: flex;
-            justify-content: center;
-            align-items: center;
+            justify-content: flex-start; /* Прижимаем влево */
+            align-items: flex-start;     /* Прижимаем вверх */
             min-height: 100vh;
         }
     </style>
 </head>
 <body>
-    <div id="root" style="width: 100%; display: flex; justify-content: center;"></div>
+    <div id="root" style="width: 100%; display: flex; justify-content: flex-start;"></div>
     
     <script type="text/babel">
         function App() {
@@ -80,7 +81,6 @@
 
           const daysNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
 
-          // Функция для подбора эмодзи по названию урока
           const getEmoji = (lessonName) => {
             if (!lessonName) return "📚";
             const name = lessonName.toLowerCase();
@@ -104,7 +104,7 @@
             if (name.includes("труд")) return "🔨";
             if (name.includes("важном") || name.includes("горизонты")) return "🇷🇺";
             
-            return "📚"; // Стандартная иконка, если ничего не совпало
+            return "📚";
           };
 
           const updateSchedule = () => {
@@ -195,7 +195,7 @@
                 <h1 style={{ 
                   margin: '0', 
                   color: '#FFFFFF', 
-                  fontSize: '22px', // Чуть уменьшил, чтобы эмодзи и текст влезали
+                  fontSize: '22px', 
                   lineHeight: '1.2', 
                   fontWeight: '800',
                   wordBreak: 'break-word',
