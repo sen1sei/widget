@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виджет расписания</title>
+    <!-- Заменили unpkg на быстрый jsDelivr -->
+    <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            padding: 10px;
+            background-color: transparent; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="root" style="width: 100%;"></div>
+    
+    <script type="text/babel">
+        function App() {
+          const [currentLesson, setCurrentLesson] = React.useState("Отдых");
+          const [nextLesson, setNextLesson] = React.useState("Нет уроков");
+          const [currentTime, setCurrentTime] = React.useState("");
+          const [currentDayName, setCurrentDayName] = React.useState("");
+
+          const schedule = {
+            0: [
+              { time: "08:30-09:10", name: "Разговоры о важном" },
+              { time: "09:30-10:10", name: "Англ. язык" },
+              { time: "10:30-11:10", name: "История" },
+              { time: "11:30-12:10", name: "Алгебра" },
+              { time: "12:30-13:10", name: "Рус. язык" },
+              { time: "13:20-14:00", name: "Учимся для жизни" },
+              { time: "14:10-14:50", name: "Информатика" }
+            ],
+            1: [
+              { time: "08:30-09:10", name: "Рус. язык" },
+              { time: "09:20-10:00", name: "Геометрия" },
+              { time: "10:20-11:00", name: "Физкультура" },
+              { time: "11:20-12:00", name: "Физика" },
+              { time: "12:20-13:00", name: "Литература" },
+              { time: "13:10-13:50", name: "Англ. язык" }
+            ],
+            2: [
+              { time: "08:30-09:10", name: "Физика" },
+              { time: "09:20-10:00", name: "Геометрия" },
+              { time: "10:20-11:00", name: "Вероятность и стат." },
+              { time: "11:20-12:00", name: "Рус. язык" },
+              { time: "12:20-13:00", name: "Англ. язык" },
+              { time: "13:10-13:50", name: "Труд" },
+              { time: "14:00-14:40", name: "Труд" }
+            ],
+            3: [
+              { time: "08:30-09:10", name: "Россия - мои горизонты" },
+              { time: "09:30-10:10", name: "Алгебра" },
+              { time: "10:30-11:10", name: "Рус. язык" },
+              { time: "11:30-12:10", name: "Биология" },
+              { time: "12:30-13:10", name: "География" },
+              { time: "13:20-14:00", name: "Литература" },
+              { time: "14:10-14:50", name: "История" }
+            ],
+            4: [
+              { time: "08:30-09:10", name: "Музыка" },
+              { time: "09:20-10:00", name: "Информатика" },
+              { time: "10:20-11:00", name: "Алгебра" },
+              { time: "11:20-12:00", name: "Физкультура" },
+              { time: "12:20-13:00", name: "История" },
+              { time: "13:10-13:50", name: "География" },
+              { time: "14:00-14:40", name: "Изо" }
+            ]
+          };
+
+          const daysNames = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+
+          const updateSchedule = () => {
+            const now = new Date();
+            setCurrentTime(now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+            
+            let dayIndex = now.getDay();
+            setCurrentDayName(daysNames[dayIndex]);
+
+            let scheduleDay = dayIndex === 0 ? 7 : dayIndex;
+            scheduleDay = scheduleDay - 1; 
+
+            const today = schedule[scheduleDay] || [];
+            const curMin = now.getHours() * 60 + now.getMinutes();
+
+            let cur = null;
+            let nxt = null;
+
+            for (let i = 0; i < today.length; i++) {
+              const [start, end] = today[i].time.split('-');
+              const [sh, sm] = start.split(':').map(Number);
+              const [eh, em] = end.split(':').map(Number);
+              const startMin = sh * 60 + sm;
+              const endMin = eh * 60 + em;
+
+              if (curMin >= startMin && curMin < endMin) {
+                cur = today[i].name;
+                if (today[i + 1]) nxt = today[i + 1].name;
+                break;
+              } else if (curMin < startMin && !nxt && !cur) {
+                nxt = today[i].name;
+              }
+            }
+
+            if (cur) {
+              setCurrentLesson(cur);
+              setNextLesson(nxt || "Уроков больше нет");
+            } else {
+              setCurrentLesson(nxt ? "Скоро урок" : "Отдых");
+              setNextLesson(nxt || "Уроков больше нет");
+            }
+          };
+
+          React.useEffect(() => {
+            updateSchedule();
+            const interval = setInterval(updateSchedule, 60000);
+            return () => clearInterval(interval);
+          }, []);
+
+          const isResting = currentLesson === "Отдых" || currentLesson === "Скоро урок";
+          const accentColor = isResting ? '#888888' : '#7C4DFF';
+
+          return (
+            <div style={{ 
+              background: '#1E1E1E', 
+              padding: '20px', 
+              borderRadius: '24px', 
+              width: '100%',
+              maxWidth: '350px',
+              boxSizing: 'border-box',
+              border: '1px solid #333'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <span style={{ color: '#888', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  {currentDayName}
+                </span>
+                <span style={{ color: '#888', fontSize: '12px', fontWeight: 'bold' }}>
+                  {currentTime}
+                </span>
+              </div>
+
+              <h1 style={{ margin: '0', color: accentColor, fontSize: '22px', lineHeight: '1.2', wordBreak: 'break-word' }}>
+                {currentLesson}
+              </h1>
+              
+              <div style={{ marginTop: '15px', borderTop: '1px solid #333', paddingTop: '10px' }}>
+                <p style={{ margin: '0', color: '#666', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  Дальше:
+                </p>
+                <p style={{ margin: '3px 0 0 0', fontSize: '15px', color: '#FFF', wordBreak: 'break-word' }}>
+                  {nextLesson}
+                </p>
+              </div>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
